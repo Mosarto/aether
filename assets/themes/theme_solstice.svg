@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Solstice: Half sun rising over horizon with warm amber and sky blue -->
+  <defs>
+    <linearGradient id="sol1" x1="32" y1="20" x2="32" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFCF9D" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#FFCF9D" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sol2" x1="0" y1="36" x2="64" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6DA8D1" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#6DA8D1" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#6DA8D1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Sky glow -->
+  <rect x="0" y="30" width="64" height="8" fill="url(#sol2)"/>
+  <!-- Sun rays above horizon -->
+  <line x1="32" y1="14" x2="32" y2="24" stroke="#FFCF9D" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <line x1="18" y1="20" x2="22" y2="27" stroke="#FFCF9D" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+  <line x1="46" y1="20" x2="42" y2="27" stroke="#FFCF9D" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+  <line x1="12" y1="28" x2="19" y2="31" stroke="#FFCF9D" stroke-width="0.8" stroke-linecap="round" opacity="0.3"/>
+  <line x1="52" y1="28" x2="45" y2="31" stroke="#FFCF9D" stroke-width="0.8" stroke-linecap="round" opacity="0.3"/>
+  <!-- Half sun -->
+  <path d="M20,36 A12,12 0 0 1 44,36" fill="url(#sol1)" stroke="#FFCF9D" stroke-width="1.5"/>
+  <!-- Horizon line -->
+  <line x1="6" y1="36" x2="58" y2="36" stroke="#6DA8D1" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <!-- Reflection ripples below horizon -->
+  <line x1="22" y1="42" x2="42" y2="42" stroke="#FFCF9D" stroke-width="0.8" stroke-linecap="round" opacity="0.25"/>
+  <line x1="26" y1="46" x2="38" y2="46" stroke="#6DA8D1" stroke-width="0.6" stroke-linecap="round" opacity="0.2"/>
+  <line x1="28" y1="50" x2="36" y2="50" stroke="#FFCF9D" stroke-width="0.5" stroke-linecap="round" opacity="0.15"/>
+  <!-- Stars -->
+  <circle cx="12" cy="14" r="0.8" fill="#FFF8F0" opacity="0.5"/>
+  <circle cx="50" cy="12" r="0.6" fill="#6DA8D1" opacity="0.4"/>
+  <circle cx="8" cy="24" r="0.5" fill="#FFF8F0" opacity="0.3"/>
+</svg>

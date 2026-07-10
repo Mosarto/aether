@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // Allows accessing subcollections like 'summaries' or 'tracker'
+      match /{subcollection=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // Fallback collection that could have been created by user previously.
+    match /shared_reflections/{id} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+  }
+}
