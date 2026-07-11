@@ -35,7 +35,7 @@ A estética descarta as luzes neon densas do cyberpunk tradicional em favor de u
 
 ## 4. Iconografia (Phosphor Icons — OBRIGATÓRIO)
 
-> **REGRA ABSOLUTA**: Todos os ícones do projeto DEVEM usar a biblioteca `phosphor_flutter`. É **PROIBIDO** usar `Icons.*` (Material Icons) em qualquer componente, tela ou widget.
+> **REGRA ABSOLUTA**: Todos os ícones do projeto DEVEM usar a biblioteca `phosphoricons_flutter`. É **PROIBIDO** usar `Icons.*` (Material Icons) em qualquer componente, tela ou widget.
 
 - **Pacote**: `phosphor_flutter` (pub.dev)
 - **Importação**: `import 'package:phosphor_flutter/phosphor_flutter.dart';`

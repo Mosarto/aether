@@ -22,7 +22,7 @@ O **Aether** é um aplicativo Flutter mobile (Android/iOS) que funciona como um 
 | **CustomPainter** | Renderização do Orbe Celestial, estrelas, constelações |
 | **flutter_animate** | Animações declarativas (staggered entrance, fades) |
 | **flutter_layout_grid** | Bento Grid layouts |
-| **phosphor_flutter** | Iconografia (uso obrigatório — Material Icons proibido) |
+| **phosphoricons_flutter** | Iconografia (uso obrigatório — Material Icons proibido) |
 | **google_fonts** | Tipografia (Plus Jakarta Sans, Space Grotesk, Inter) |
 | **gap** | Espaçamento em Slivers |
 
