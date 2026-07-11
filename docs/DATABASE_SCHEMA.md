@@ -1,113 +1,168 @@
-# Aether: Arquitetura e Lógica do Banco de Dados (Firestore)
+# Aether Firestore Schema
 
-> **📌 FONTE DE VERDADE** — Este documento é o contrato oficial do schema.
-> Código e documentação devem seguir exatamente os caminhos e campos aqui descritos.
+This document is the source of truth for the Cloud Firestore data consumed by the Aether mobile application.
 
-Este documento descreve a estrutura atual do banco de dados (Cloud Firestore), os modelos de dados associados e a lógica de como os dados fluem dentro do aplicativo Aether.
+The required [Aether API](https://github.com/Mosarto/aether_api) also stores semantic memory, server conversation metadata, and enriched profiles in Qdrant. Those backend collections are intentionally outside this Firestore contract.
 
-## 1. Estrutura de Coleções (Schema)
+## Data ownership
 
-Toda a arquitetura de dados do Aether gira em torno da coleção raiz `users`. Cada usuário autenticado (seja via e-mail, Google, Apple ou Anônimo) possui um documento único onde seus sub-dados estão organizados.
+All private Firestore data is nested below `users/{uid}`. The authenticated Firebase user may read and write only the tree whose document ID matches `request.auth.uid`.
 
-### Visão Geral da Árvore:
 ```text
 users/
-└── {uid}/                           (Documento do Usuário: UserModel)
+└── {uid}/
     ├── settings/
-    │   └── preferences              (Documento: SettingsModel)
+    │   └── preferences
     ├── tracker/
-    │   └── stats                    (Documento: UserTracker)
+    │   └── stats
     ├── summaries/
-    │   └── {summaryId}              (Documentos soltos: Registros Akáshicos)
+    │   └── {summaryId}
     └── chat_sessions/
-        └── {sessionId}/             (Documento: ChatSession)
+        └── {sessionId}/
             └── messages/
-                └── {messageId}      (Documentos soltos: ChatMessage)
+                └── {messageId}
+
+shared_reflections/
+└── {reflectionId}
 ```
 
----
+## `users/{uid}`
 
-## 2. Modelos de Dados e Coleções em Detalhe
+Base account and application metadata. Created by `AuthService`; selected fields can be updated by the backend.
 
-### 2.1. Usuário (`UserModel`)
-- **Caminho:** `users/{uid}`
-- **Descrição:** Armazena o perfil base do usuário e metadados vitais de sessão/sistema.
-- **Campos Principais:**
-  - `uid` (String): ID único do Firebase Auth.
-  - `email`, `displayName`, `photoURL` (String?): Dados de perfil.
-  - `onboardingCompleted` (bool): Define se o usuário já passou pelo fluxo inicial.
-  - `isAnonymous` (bool): Se o usuário está usando o Modo Convidado.
-  - `fcmToken` (String?): Token para Push Notifications (Firebase Cloud Messaging).
-  - `createdAt`, `updatedAt` (Timestamp): Controle de tempo.
+| Field | Type | Required | Writer | Description |
+|---|---|---:|---|---|
+| `displayName` | string | Yes | Client | Display name; defaults to `Visitante` for anonymous users |
+| `email` | string or null | No | Client/Auth | Email for linked accounts |
+| `photoURL` | string or null | No | Client/Auth | Profile image URL |
+| `dailyVerse` | string or null | No | Backend | Personalized daily insight shown on the dashboard |
+| `subscriptionTier` | string | Yes | Client/Backend | `guest`, `free`, or a paid tier |
+| `isAnonymous` | boolean | Yes | Client | Whether the Firebase account is anonymous |
+| `hasAcceptedTerms` | boolean | Yes | Client | Terms acceptance state |
+| `fcmToken` | string or null | No | Client | Current Firebase Cloud Messaging token |
+| `createdAt` | timestamp | Yes | Client | Account document creation time |
+| `updatedAt` | timestamp | Yes | Client/Backend | Last account update time |
 
-### 2.2. Configurações (`SettingsModel`)
-- **Caminho:** `users/{uid}/settings/preferences`
-- **Descrição:** Preferências do app, permitindo sincronização em tempo real entre dispositivos.
-- **Lógica:** Implementado com um `StreamBuilder` ou `Provider` que escuta esse documento para atualizar o tema e push notifications em tempo real.
-- **Campos Principais:**
-  - `theme` (String): O tema preferido (ex: `cyber_ethereal`, `nova`).
-  - `notifications_reflection` (bool): Avisos diários de reflexão.
-  - `notifications_cosmic_tips` (bool): Dicas cósmicas de IA sobre o seu perfil.
-  - `privacy_anonymous_ai` (bool): IA anônima de leitura.
-  - `privacy_cloud_sync` (bool): Backup de informações na Conta em nuvem.
-### 2.3. Rastreador de Hábitos (`UserTracker`)
-- **Caminho:** `users/{uid}/tracker/stats` ← Código: `TrackerRepository._trackerRef()`
-- **Descrição:** Controla o sistema de engajamento diário e consistência do usuário.
-- **Lógica de Check-in (`TrackerRepository`):**
-  - Todo dia, ao abrir o app (no `app_screen.dart`), o método `checkIn()` é acionado.
-  - O sistema verifica se o usuário já fez check-in hoje. Se não, ele adiciona o dia na lista de `checkInDates`.
-  - **Cálculo de Streak (Cometa):** O pacote recalcula `currentStreak` iterando de trás pra frente a partir de hoje. Se o dia anterior contiver um check-in, o streak sobe. Acaba assim que um buraco é encontrado.
-- **Campos Principais:**
-  - `currentStreak` (int): A sequência ininterrupta atual de dias que o usuário abriu o app.
-  - `longestStreak` (int): Maior sequência histórica.
-  - `checkInDates` (List<Timestamp>): Array contendo todas as datas exatas em que o usuário usou o app. (Usado para popular o Gráfico do Dashboard).
+The document ID is the canonical Firebase UID. A duplicated `uid` field is not required by the current model.
 
-### 2.4. Sessões de Chat (`ChatSession`)
-- **Caminho:** `users/{uid}/chat_sessions/{sessionId}` ← Código: `ChatRepository._userChats()`
-- **Descrição:** Representa uma conversa individual com a IA (Nyx). Uma mesma sessão agrupa um tema ou momento.
-- **Campos Principais:**
-  - `id` (String): Gerado automaticamente pelo Firestore.
-  - `title` (String?): Pode ser gerado automaticamente pela IA com base nas primeiras mensagens.
-  - `startedAt`, `lastMessageAt` (Timestamp).
+## `users/{uid}/settings/preferences`
 
-### 2.5. Mensagens do Chat (`ChatMessage`)
-- **Caminho:** `users/{uid}/chat_sessions/{sessionId}/messages/{messageId}` ← Código: `ChatRepository.addMessage()`
-- **Descrição:** As mensagens trocadas dentro de uma sessão de chat.
-- **Campos Principais:**
-  - `id` (String).
-  - `role` (String): `"user"`, `"ai"`, ou `"system"`.
-  - `content` (String): O corpo da mensagem.
-  - `timestamp` (Timestamp): Usado para ordenar o chat (Geralmente no `Stream` pedimos `orderBy('timestamp')`).
+Cross-device application preferences.
 
-### 2.6. Arquivos Akáshicos (`AkashicRecord` / Summaries)
-- **Caminho:** `users/{uid}/summaries/{summaryId}` ← Código: `SummaryRepository`, Modelo: `AkashicRecord`
-- **Descrição:** Resumos ou "insights" gerados pela IA após uma interação profunda. Eles aparecem no Dashboard (Bento Grid) e na `HistoryView`.
-- **Lógica (`SummaryRepository` & `ChatProvider`):** 
-  - Quando o usuário manda uma mensagem reflexiva no chat, o `ChatProvider` simula uma resposta da IA e, subsequentemente, **salva automaticamente** um resumo dessa interação nesta coleção.
-- **Campos Principais:**
-  - `title` (String).
-  - `snippet` (String): Um resumo da abstração de pensamento.
-  - `tags` (List<String>): Tags emocionais geradas pela IA (ex: `"Catarse"`, `"Clareza"`) que definem a cor e a categorização.
-  - `date` (Timestamp).
+| Field | Type | Default for guest | Default for registered user |
+|---|---|---:|---:|
+| `theme` | string | `cyber_ethereal` | `cyber_ethereal` |
+| `notifications_reflection` | boolean | `true` | `true` |
+| `notifications_cosmic_tips` | boolean | `false` | `true` |
+| `privacy_anonymous_ai` | boolean | `true` | `false` |
+| `privacy_cloud_sync` | boolean | `false` | `true` |
 
----
+Settings screens update individual keys with merge semantics so unknown future fields remain intact.
 
-## 3. Estado e Lógica da Aplicação (App Flow)
+## `users/{uid}/tracker/stats`
 
-Para evitar vazamento de memória e garantir que a UI reflita a nuvem instantaneamente, utilizamos a seguinte arquitetura de consumo de dados:
+Daily engagement state managed by `TrackerRepository`.
 
-1. **Repositórios (Repositories):** Classes (`ChatRepository`, `TrackerRepository`, `AuthService`) que encapsulam chamadas cruas ao `FirebaseFirestore.instance`. A UI nunca chama o Firebase diretamente.
-2. **Provedores de Estado (Providers):** Classes que herdam de `ChangeNotifier` (como o `ChatProvider`). 
-   - Ao invés de fazer a UI sofrer renderizando o banco de dados diretamente, o `ChatProvider` escuta o Firestore em *background*, atualiza uma lista de mensagens na memória (`List<ChatMessage>`) e chama `notifyListeners()`.
-   - A UI (ex: `ReflectionChatScreen`) só escuta esse Provider, mantendo a tela rápida e a animação de scroll perfeita.
-3. **Conexões Streams:** Telas de relatório (ex: *HistoryView* ou *Configurações*) utilizam `StreamBuilder`. Se o usuário alterar algo em outro aparelho ou se a IA processar um resumo no backend, a interface do usuário reage instantaneamente atualizando os Cards Akáshicos na tela, sem recarregar a página.
+| Field | Type | Description |
+|---|---|---|
+| `currentStreak` | integer | Current run of consecutive check-in days |
+| `longestStreak` | integer | Highest recorded streak |
+| `checkInDates` | array of timestamps | Ordered check-in history |
 
----
+`AppScreen` checks in registered users at startup. Repeated launches on the same calendar day do not add another entry. A non-consecutive day resets `currentStreak` to `1`; `longestStreak` never decreases.
 
-## 4. O Que Falta Conectar com o Servidor (Futuro)?
+## `users/{uid}/summaries/{summaryId}`
 
-Embora o banco de dados cru suporte tudo, as seguintes lógicas precisarão acontecer via **Firebase Cloud Functions** ou **Backend dedicado** para gerar valor real, substituindo os *Mocks* e *Delays* locais atuais:
+Akashic Records displayed by the dashboard, history, and record-detail screens. Chat summaries and AI tool results are normally generated by the backend and written through Firebase Admin.
 
-1. **Chat com Inteligência Real:** No `ChatProvider`, ao invez de um `Future.delayed`, chamaremos a API do Gemini ou OpenAI enviando as mensagens anteriores para obter contexto e escrever novas mensagens como `role: 'ai'` no banco.
-2. **Geração Real de Títulos Akáshicos:** As funções de nuvem precisarão escutar a criação de novas mensagens de chat. Após X mensagens, a própria Nuvem lê a conversa, sumariza, tira as `tags` e salva o objeto na coleção `summaries`.
-3. **Notificações:** O `NotificationService` guarda o `fcmToken`. Será necessário um *Cron Job* no backend escutando os `checkInDates` (Tracker) para enviar uma notificação "Sua Jornada o aguarda" para quem não abriu o app no dia.
+| Field | Type | Required | Description |
+|---|---|---:|---|
+| `title` | string | Yes | Record title |
+| `snippet` | string | Yes | Concise generated summary |
+| `tags` | array of strings | Yes | Themes or emotional labels |
+| `date` | timestamp | Yes | Server write time |
+| `tool` | string or null | No | `session_summary`, `dream`, `aura`, `stoic`, or `sync` |
+| `mood` | string or null | No | Dominant emotional state |
+| `emotionalIntensity` | number or null | No | Normalized value from `0.0` to `1.0` |
+| `keyInsight` | string or null | No | Primary actionable or reflective insight |
+| `turnCount` | integer or null | No | Number of conversation turns summarized |
+
+The client tolerates missing optional fields for compatibility with older records.
+
+## `users/{uid}/chat_sessions/{sessionId}`
+
+Client-facing chat session metadata.
+
+| Field | Type | Required | Description |
+|---|---|---:|---|
+| `title` | string or null | No | Generated or user-facing session title |
+| `startedAt` | timestamp | Yes | Session creation time |
+| `lastMessageAt` | timestamp | Yes | Last client-visible message time |
+
+The backend keeps its own semantic conversation representation in Qdrant. Firestore and Qdrant serve different consumers and must not be treated as interchangeable databases.
+
+## `users/{uid}/chat_sessions/{sessionId}/messages/{messageId}`
+
+Client-facing ordered messages.
+
+| Field | Type | Required | Description |
+|---|---|---:|---|
+| `role` | string | Yes | `user` or `ai` |
+| `content` | string | Yes | Message text |
+| `timestamp` | timestamp | Yes | Server write time used for ascending ordering |
+
+`ChatRepository.addMessage()` writes the message and updates the parent session's `lastMessageAt` in one batch.
+
+## `shared_reflections/{reflectionId}`
+
+Optional shared reflection content.
+
+- Public reads are allowed by the current Firestore rules.
+- Client writes require an authenticated token with `admin == true`.
+- Ordinary and anonymous users cannot modify this collection.
+
+## API and Firestore responsibilities
+
+| Concern | Mobile/Firestore | Aether API/Qdrant |
+|---|---|---|
+| Identity | Firebase session and ID token | Token verification with Firebase Admin |
+| Profile display | Base account document | Enriched semantic profile |
+| Chat UI | Client-facing session/message mirror | Authoritative AI pipeline and semantic turn history |
+| Summaries | Reactive records consumed by UI | Generation and server-side persistence |
+| Quota | User-facing remaining state | Enforcement and premium bypass |
+| AI context | Not stored as client secrets | Retrieval, compression, embeddings, and prompts |
+
+The Flutter app requires [Mosarto/aether_api](https://github.com/Mosarto/aether_api) for all generated AI behavior. It must never call OpenRouter or Qdrant directly.
+
+## Timestamp rules
+
+Client writes use `FieldValue.serverTimestamp()` for creation and update fields. Backend writes use server-side UTC timestamps. Models provide safe local fallbacks only to keep incomplete snapshots renderable; fallbacks do not replace persisted timestamps.
+
+## Query and index expectations
+
+- Summaries: order by `date` descending, usually limited to 20.
+- Sessions: order by `lastMessageAt` descending.
+- Messages: order by `timestamp` ascending.
+- Tracker: single document read at `tracker/stats`.
+
+Index configuration lives in `firestore.indexes.json` and should be deployed together with `firestore.rules`.
+
+## Security rules
+
+The deployed rules must preserve these invariants:
+
+```text
+request.auth != null
+request.auth.uid == userId
+```
+
+for every document below `users/{userId}`. Backend service-account operations bypass client rules and must enforce ownership in API code before reading or mutating user data.
+
+## Schema-change checklist
+
+1. Update the Dart model and its serialization tests.
+2. Update the matching Pydantic model in `Mosarto/aether_api` when the field crosses the API boundary.
+3. Preserve backward-compatible reads for optional fields.
+4. Add or update Firestore indexes and rules.
+5. Update this document.
+6. Run `flutter analyze` and `flutter test`.

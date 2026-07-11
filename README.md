@@ -21,7 +21,22 @@ Aether is a Flutter application for guided introspection. Users write freely or 
 
 Each conversation can become an **Akashic Record**: a concise summary containing emotional signals, recurring themes, tags, and a key insight. Over time, the dashboard connects those records into a personal view of progress.
 
-The repository is a reference implementation of the mobile experience. The companion backend lives in [Mosarto/aether_api](https://github.com/Mosarto/aether_api).
+This repository contains the mobile client. Aether's core experience requires the companion [Mosarto/aether_api](https://github.com/Mosarto/aether_api); the app is not functionally complete without it.
+
+## Required backend
+
+[Aether API](https://github.com/Mosarto/aether_api) is a mandatory runtime dependency. It owns Firebase token verification, Nyx chat generation, RAG retrieval, semantic memory, AI tools, conversation history, prompt generation, and quota enforcement.
+
+Without the API, the app can initialize Firebase and render local/user-scoped Firestore views, but these features will not work:
+
+- Nyx chat and generated follow-ups
+- Dream, aura, stoic, and synchronicity tools
+- Reflection prompt generation
+- API conversation history and deletion
+- Semantic profile and memory retrieval
+- Server quota synchronization
+
+Use the same Firebase project for both repositories: FlutterFire configures the client, while the API receives a Firebase Admin service account from that project.
 
 ## Product experience
 
@@ -114,7 +129,17 @@ State remains intentionally lightweight:
 - FlutterFire CLI
 - A running [Aether API](https://github.com/Mosarto/aether_api)
 
-### 1. Clone and install dependencies
+### 1. Start the required API
+
+Clone and configure [Mosarto/aether_api](https://github.com/Mosarto/aether_api) first. Follow its [Quick start with Docker](https://github.com/Mosarto/aether_api#quick-start-with-docker) guide and confirm:
+
+```bash
+curl http://localhost:8000/health
+```
+
+The app and API must use the same Firebase project so the backend can verify client ID tokens.
+
+### 2. Clone and install app dependencies
 
 ```bash
 git clone https://github.com/Mosarto/aether.git
@@ -122,7 +147,7 @@ cd aether
 flutter pub get
 ```
 
-### 2. Configure Firebase
+### 3. Configure Firebase
 
 Committed Firebase files contain placeholders and do not connect to a live project.
 
@@ -144,7 +169,7 @@ Deploy the repository rules and indexes:
 firebase deploy --only firestore:rules,firestore:indexes
 ```
 
-### 3. Select the backend
+### 4. Run against the backend
 
 The API URL is injected at build time through `AETHER_API_URL`.
 

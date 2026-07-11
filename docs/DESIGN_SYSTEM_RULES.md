@@ -1,110 +1,128 @@
-# Design System: Cyber-Minimalismo Etéreo
+# Aether Design System
 
-Este projeto, **Aether**, segue estritamente a diretiva visual **Cyber-Minimalismo Etéreo** estruturada em formato **Bento Grid**. Estas são as regras de ouro para criação de qualquer interface, componente ou tela neste aplicativo.
+## Cyber-Minimal Ethereal
 
----
+Aether combines restrained futuristic geometry with a quiet, immaterial atmosphere. The interface should feel like a calm cosmic sanctuary: dark space, smoked glass, pale light, slow motion, and clear hierarchy.
 
-## 1. O Conceito
+The system rejects dense cyberpunk neon, aggressive dashboard styling, and decorative noise. Nyx should feel present without making the product theatrical or difficult to read.
 
-A estética descarta as luzes neon densas do cyberpunk tradicional em favor de uma pegada mais **mística e imaterial** (como pó estelar, auroras e plasma suave). O clima geral deve evocar um "santuário cósmico e calmo" onde a IA **Nyx** age como uma conselheira espiritual/celestial. A organização das informações é feita dentro de blocos bem delineados e simétricos (Bento Grid), evitando confusão visual e trazendo modernidade máxima.
+## Core principles
 
----
+1. **Calm before spectacle.** Visual effects support reflection; they never compete with content.
+2. **Modular hierarchy.** Information lives in clear Bento-style surfaces.
+3. **Consistent geometry.** Cards use the same radius, border, spacing, and glass treatment.
+4. **Living motion.** Slow breathing, staggered entrances, and subtle glow make the interface feel organic.
+5. **Tactile interaction.** Press scale and haptic feedback connect the ethereal visual language to physical input.
+6. **Readable darkness.** Near-black backgrounds preserve depth without using pure black.
 
-## 2. Paleta de Cores (Cores Regra Dourada)
+## Color system
 
-- **Fundo Principal (Background)**: `#07080A` (Near Black) ou `#0B0C10` (Dark SpaceBlue). Nunca usar preto sólido `#000000`.
-- **Containers/Bento Cards**: Fundo semitransparente em tons escuros (ex: `#12141A` a `60% de opacidade`) aliado a um efeito _Glassmorphism_ constante (BackdropFilter).
-- **Acentos Luminosos (Ethereal Glow)**:
-  - Primário (Stardust/Pale Gold): `#E6D5B8`. Usado para realces acolhedores, ações primárias e brilhos de estado selecionado.
-  - Secundário (Ethereal Cyan): `#7DE2D1`. Usado para elementos ligados à inteligência da IA, avatares ou insights analíticos.
-- **Bordas**: Todas as Bento Cards devem possuir uma borda de contraste muito sutil, como `Branco puro a 5% de opacidade`, com 1px de espessura. Isso traz delimitação elegante e física para os cards.
-- **Textos**:
-  - Títulos: Branco Puro (`#FFFFFF`) ou quase puro (`#F5F5F7`).
-  - Corpos de Texto: Ethereal Gray (`#A0AAB2`). Nunca cinzas quentes/sujos.
+### Foundations
 
----
+| Token | Value | Use |
+|---|---|---|
+| Near Black | `#07080A` | Primary background |
+| Dark Space | `#0B0C10` | Alternate background and layered regions |
+| Glass Surface | `#12141A` at about 60% opacity | Cards and modal surfaces |
+| Primary Text | `#F5F5F7` or `#FFFFFF` | Titles and high-emphasis content |
+| Secondary Text | `#A0AAB2` | Body copy and supporting labels |
+| Stardust Gold | `#E6D5B8` | Primary actions, selected state, warm glow |
+| Ethereal Cyan | `#7DE2D1` | AI state, analysis, and cool accents |
+| Glass Border | White at 5% opacity | One-pixel surface boundary |
 
-## 3. Tipografia (Clean & Geometria Espacial)
+Never use pure `#000000` as a page background. Avoid muddy warm grays and highly saturated neon blocks.
 
-- **Fontes**:
-  - `Plus Jakarta Sans` ou `Inter` para leituras de corpo de texto.
-  - `Space Grotesk` para números, gráficos (Frequência) e labels pequenos, trazendo um toque técnico de navegação "Sci-Fi elegante".
-- Devem ter anti-aliasing perfeito e tamanhos condizentes, sempre respeitando hierarquia de Títulos (H1, H2) sobre textos secundários.
+Theme variants may change accent gradients and ambient artwork, but must preserve text contrast, spacing, geometry, and interaction behavior.
 
----
+## Typography
 
-## 4. Iconografia (Phosphor Icons — OBRIGATÓRIO)
+| Family | Use |
+|---|---|
+| Plus Jakarta Sans | Primary interface and readable body text |
+| Inter | Dense supporting text and platform-neutral fallback |
+| Space Grotesk | Numbers, metrics, compact labels, and technical accents |
 
-> **REGRA ABSOLUTA**: Todos os ícones do projeto DEVEM usar a biblioteca `phosphoricons_flutter`. É **PROIBIDO** usar `Icons.*` (Material Icons) em qualquer componente, tela ou widget.
+Typography must communicate hierarchy without excessive weight changes:
 
-- **Pacote**: `phosphor_flutter` (pub.dev)
-- **Importação**: `import 'package:phosphor_flutter/phosphor_flutter.dart';`
-- **Uso**: `PhosphorIcons.sparkleFill`, `PhosphorIcons.brain`, `PhosphorIcons.heartBold`, etc.
-- **Estilo Preferido**: Usar variantes `Bold` ou `Fill` para ícones de destaque, `Light` ou `Thin` para ícones secundários e navegacionais. A linha fina dos Phosphor Icons complementa a estética etérea.
-- **Tamanhos Padrão**:
-  - Header/Navegação: `20px`
-  - Cards/Chips: `16px`
-  - Herói/Destaque: `24px`
+- Page titles: high contrast, restrained line length.
+- Card titles: compact and immediately scannable.
+- Body text: comfortable line height and secondary color.
+- Metrics: Space Grotesk with tabular clarity where appropriate.
 
----
+Do not encode meaning through color alone.
 
-## 5. Estrutura Bento Grid (A Arquitetura Visual)
+## Iconography
 
-Inspirado nas lancheiras japonesas (bento boxes), a interface é dividida em compartimentos modulares que se encaixam perfeitamente em um grid.
+All project icons must use `phosphoricons_flutter`. Material icons through `Icons.*` are not allowed.
 
-### 5.1 Princípios Fundamentais
+```dart
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-| Princípio | Regra |
-|-----------|-------|
-| **Modularidade** | Todo conteúdo fica dentro de cards independentes com fundos próprios |
-| **Hierarquia Visual** | Blocos maiores = informação principal. Blocos menores = métricas rápidas |
-| **Gaps Uniformes** | Espaçamento entre cards rigorosamente igual: **16px** (fixo, inegociável) |
-| **Bordas Arredondadas** | Todos os cards: **24px**. Botões internos: 16px ou `StadiumBorder` |
-| **Responsividade** | Blocos independentes empilham vertical no mobile sem quebrar a lógica |
-
-### 5.2 Hierarquia de Blocos
-
+Icon(PhosphorIconsRegular.sparkle)
+Icon(PhosphorIconsBold.arrowUp)
+Icon(PhosphorIconsFill.checkCircle)
 ```
+
+Preferred weights:
+
+- `Bold` or `Fill` for primary actions and selected state.
+- `Regular` for general interface actions.
+- `Light` or `Thin` for secondary navigation and decorative support.
+
+Standard sizes:
+
+| Context | Size |
+|---|---:|
+| Header and navigation | 20 px |
+| Cards and chips | 16 px |
+| Hero emphasis | 24 px |
+
+## Bento layout
+
+The interface uses independent modules arranged into a responsive Bento composition.
+
+```text
 ┌───────────────────────────────┐
-│       BLOCO HERÓI (2x2)       │   ← Foco principal / CTA / Orbe
+│          Hero module          │
 ├───────────────┬───────────────┤
-│  Médio (2x1)  │  Médio (1x2)  │   ← Informações secundárias
+│ Medium module │ Medium module │
 ├───────┬───────┼───────────────┤
-│ 1x1   │  1x1  │   Médio (2x1) │   ← Métricas rápidas / chips
+│ Small │ Small │ Wide module   │
 └───────┴───────┴───────────────┘
 ```
 
-- **Bloco Herói (2x2 ou 2x1)**: Informação mais crucial. Posicionamento superior ou centralizado.
-- **Blocos Médios (2x1 ou 1x2)**: Complementam o herói. Recursos, gráficos, navegação.
-- **Blocos Mínimos (1x1)**: Consumo ultrarrápido — números, ícones de status, chips.
-- **Regra de Contraste**: Alternar entre blocos visuais (ícones/gráficos) e textuais para evitar fadiga.
+Rules:
 
-### 5.3 Gaps e Padding
+- Card gap: exactly `16px` horizontally and vertically.
+- Screen margin: `16px` horizontally.
+- Card radius: exactly `24px`.
+- Inner padding: at least `16px`; prefer `20px` to `24px`.
+- Internal controls: `16px` radius or `StadiumBorder`.
+- The hero module appears first in the mobile reading order.
+- Small modules may use two columns when content remains readable.
 
-- **Gaps (Espaço Externo)**: `16px` entre todos os cards (horizontal e vertical). Sem exceção.
-- **Padding (Espaço Interno)**: Mínimo `16px`, recomendado `20px` a `24px`. O conteúdo **NUNCA** encosta na borda do card.
-- **Margem da tela**: `16px` horizontal para todos os grids.
+Large modules carry the primary action or narrative. Smaller modules contain quick metrics, status, or navigation. Alternate visual and text-heavy blocks to reduce fatigue.
 
-### 5.4 Estilização dos Cards
+## Glass surfaces
 
-Cada card Bento segue esta receita visual:
+Every primary card follows the same base recipe:
 
 ```dart
 Container(
   decoration: BoxDecoration(
-    color: const Color(0xff12141a).withValues(alpha: 0.6),  // 60% opacity
-    borderRadius: BorderRadius.circular(24),                 // Mandatory 24px
+    color: const Color(0xff12141a).withValues(alpha: 0.6),
+    borderRadius: BorderRadius.circular(24),
     border: Border.all(
-      color: Colors.white.withValues(alpha: 0.05),           // 5% white border
+      color: Colors.white.withValues(alpha: 0.05),
       width: 1,
     ),
   ),
   child: ClipRRect(
     borderRadius: BorderRadius.circular(24),
     child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),     // Glassmorphism
+      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
       child: Padding(
-        padding: const EdgeInsets.all(20),                    // Inner breathing
+        padding: const EdgeInsets.all(20),
         child: content,
       ),
     ),
@@ -112,33 +130,98 @@ Container(
 )
 ```
 
-### 5.5 Responsividade (Mobile)
+Use `BackdropFilter` blur around `12`. The result should resemble clean smoked glass, not a cloudy or opaque panel.
 
-- No mobile, o grid empilha em coluna única (ou duas colunas para blocos 1x1).
-- O **Bloco Herói** é sempre o primeiro a aparecer no topo.
-- Ordem de empilhamento deve fazer sentido narrativo (mais importante → menos importante).
+## Motion
 
----
+Motion is slow, deliberate, and physically coherent.
 
-## 6. Micro-Interações e Efeitos Especiais (UX Sensorial)
+### Entrance
 
-- **Glassmorphism**: Blur (`sigmaX: 12, sigmaY: 12`). Nunca fazer desfoque "sujo"; deve parecer vidro fumê limpo sobre o cosmos.
-- **Animações Fluidas (Breath/Pulse)**: Elementos heróis (O Orb Celestial, Botões Primários) devem possuir respiração (pumping/scaling mínimo) para que pareçam vivos orgânicos sintéticos. Não há "tretas" e snaps secos. Use `flutter_animate` com durações de `800ms` a `1200ms`.
-- **Entrada em Cascata (Staggered)**: As páginas jamais devem "piscar" na tela. Todos os cards do Bento Grid devem surgir deslizando de baixo de forma não-sincronizada (stagger fade-slide-up com `100ms` de intervalo entre blocos).
-- **Sombra Brilhosa (GlowBox)**: Botões como o "Desabafe com a luz..." possuem gradientes difusos (Blur de ~20px) espalhados para fora simulando radiação eletromagnética celestial.
-- **Haptic Feedback Sincronizado**: Usar toques suaves (`lightImpact()`) no motor háptico sempre que o usuário deslizar carrosséis ou focar no Orb, ancorando a UI Etérea no meio físico.
-- **Press Scale**: Cards e chips devem comprimir levemente ao toque (`AnimatedScale` de `0.95` a `0.98` em `150ms`).
+- Duration: `800ms` to `1200ms`.
+- Pattern: fade plus a small upward slide.
+- Stagger: `100ms` between adjacent modules.
+- Maintain the content reading order.
 
----
+### Ambient motion
 
-## 7. Identidade da IA
+Hero elements such as the celestial orb may breathe through small scale, opacity, or glow changes. Movement must remain subtle enough for prolonged reading.
 
-- **Nome**: **Nyx** (a entidade celestial por trás do app).
-- **Representação Visual**: O Celestial Orb (Sentinel Orb no header).
-- **Tom de Voz**: Calmo, contemplativo, sábio. Nunca robótico ou agressivo.
+### Press feedback
 
----
+- Use `AnimatedScale` between `0.95` and `0.98`.
+- Duration: approximately `150ms`.
+- Pair meaningful taps with `HapticHelper.lightImpact()`.
 
-## REGRA DE OURO DA INTERFACE
+Avoid abrupt snapping, large parallax, continuous high-frequency movement, or simultaneous animation of every surface.
 
-> "A interface deve refletir paz, tecnologia avançada e contemplação. Se em algum momento a UI se parecer com um Dashboard B2B agressivo ou com um fliperama Cyberpunk distópico, **estamos fora do caminho**."
+## Glow and effects
+
+- Primary CTAs may use a diffuse glow with blur near `20px`.
+- Glow must follow the active theme accent.
+- Never use glow as the only indication of selection or availability.
+- Particle fields remain ambient and must not obscure content.
+- Shadows should preserve the quiet dark-space atmosphere rather than imitate elevated Material cards.
+
+## Components
+
+### Cards
+
+- Use the standard 24px glass surface.
+- Keep one clear purpose per card.
+- Place the primary label and action in predictable positions.
+- Do not place content directly against the border.
+
+### Buttons
+
+- Primary buttons use Stardust Gold or the current theme's equivalent accent.
+- Secondary buttons use transparent or glass treatments.
+- Disabled state reduces contrast but remains readable.
+- Every interactive control needs a visible pressed state.
+
+### Navigation
+
+- The floating navigation bar uses glass styling and a clear active state.
+- Icons remain recognizable without text where labels are intentionally absent.
+- Touch targets must be at least 44 logical pixels.
+
+### Modals
+
+- Preserve background context through controlled glass and dimming.
+- Keep destructive actions visually distinct and explicitly confirmed.
+- Avoid stacking multiple modals.
+
+## Accessibility
+
+- Preserve readable contrast for primary and secondary text.
+- Support text scaling without clipping important actions.
+- Provide semantic labels for icon-only controls.
+- Keep touch targets at least 44 logical pixels.
+- Respect reduced-motion preferences where platform support is available.
+- Do not rely on glow, hue, or animation alone to communicate state.
+
+## Nyx identity
+
+- Name: **Nyx**.
+- Visual representation: the celestial orb and related ambient light.
+- Voice: calm, contemplative, direct, and wise.
+- Avoid robotic phrasing, aggressive urgency, and generic self-help language.
+
+Nyx is a reflective AI experience, not a medical or psychological professional. Product copy must not imply diagnosis or clinical treatment.
+
+## Review checklist
+
+Before merging a new screen or component, confirm:
+
+- Background is near-black, not pure black.
+- Cards use 24px radius, 16px gap, and at least 16px padding.
+- Icons come from `phosphoricons_flutter`.
+- Motion follows the 800–1200ms restrained pattern.
+- Interactions include press feedback and appropriate haptics.
+- Text remains readable at increased scale.
+- The layout works in a narrow mobile viewport.
+- Visual effects support, rather than dominate, the reflective content.
+
+## Guiding rule
+
+> The interface must express peace, advanced technology, and contemplation. If it resembles an aggressive B2B dashboard or a dystopian cyberpunk arcade, the design has moved away from Aether.
