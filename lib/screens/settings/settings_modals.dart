@@ -1,5 +1,7 @@
 import 'package:aether/utils/app_theme_extensions.dart';
 import 'package:aether/data/providers/theme_provider.dart';
+import 'package:aether/data/services/api_client.dart';
+import 'package:aether/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_layout_grid/flutter_layout_grid.dart';
@@ -745,20 +747,69 @@ void showDeleteAccountSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (context) => _BaseSettingsSheet(
+    builder: (context) => const _DeleteAccountSheet(),
+  );
+}
+
+class _DeleteAccountSheet extends StatefulWidget {
+  const _DeleteAccountSheet();
+
+  @override
+  State<_DeleteAccountSheet> createState() => _DeleteAccountSheetState();
+}
+
+class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
+  bool _isDeleting = false;
+
+  Future<void> _deleteAccount() async {
+    if (_isDeleting) return;
+    setState(() => _isDeleting = true);
+
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    try {
+      // The API erases Qdrant memories, the Firestore tree and the Auth
+      // account. Only on success do we tear down the local session.
+      await ApiClient().delete('/user/account');
+      await AuthService().signOut();
+
+      if (!mounted) return;
+      navigator.pop();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Conta excluída. Seus dados foram apagados.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isDeleting = false);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            e is TimeoutApiException
+                ? 'A exclusão demorou demais. Tente novamente.'
+                : 'Não foi possível excluir a conta. Nada foi apagado.',
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _BaseSettingsSheet(
       title: "Excluir Conta",
       description:
           "Ação irreversível. Isso apagará todos os seus astros, reflexões e registros akáshicos para sempre.",
       icon: PhosphorIconsRegular.warningCircle,
       children: [
         EtherealButton(
-          onTap: () {},
-          text: "Sim, Desintegrar Conta",
+          onTap: _isDeleting ? () {} : _deleteAccount,
+          text: _isDeleting ? "Desintegrando..." : "Sim, Desintegrar Conta",
           variant: EtherealButtonVariant.danger,
         ),
       ],
-    ),
-  );
+    );
+  }
 }
 
 Widget _buildSwitchTile(
