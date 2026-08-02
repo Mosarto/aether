@@ -1,19 +1,65 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Fields written only by the Aether API through Firebase Admin, which
+    // bypasses these rules. Clients read them but must never write them.
+    function keepsServerOwnedFields() {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['dailyVerse', 'dailyVerseDate']);
+    }
+
+    // The client self-assigns a tier at sign-up, but only a non-paying one.
+    // Without this, a user could write subscriptionTier: 'premium' and get
+    // the API's unlimited-quota bypass for free.
+    function tierIsSelfAssignable() {
+      return !('subscriptionTier' in request.resource.data.keys())
+        || request.resource.data.subscriptionTier in ['guest', 'free'];
+    }
+
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-      
-      // Allows accessing subcollections like 'summaries' or 'tracker'
-      match /{subcollection=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && tierIsSelfAssignable();
+      allow update: if isOwner(userId)
+                    && tierIsSelfAssignable()
+                    && keepsServerOwnedFields();
+      allow delete: if isOwner(userId);
+
+      // Quota is enforced server-side and read through GET /user/quota.
+      // No client path may write it — otherwise the daily limit is just a
+      // number the client can reset.
+      match /quota/{document=**} {
+        allow read, write: if false;
+      }
+
+      // Subcollections are listed explicitly: a recursive wildcard would
+      // re-open quota, and any future collection defaults to deny.
+      match /settings/{document=**} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /tracker/{document=**} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /summaries/{document=**} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /chat_sessions/{document=**} {
+        allow read, write: if isOwner(userId);
       }
     }
-    
-    // Fallback collection that could have been created by user previously.
+
+    // Legacy shared content. Reads require authentication; writes require an
+    // admin claim. The live reflections catalog lives in Qdrant behind the API.
     match /shared_reflections/{id} {
-        allow read: if true;
-        allow write: if request.auth != null && request.auth.token.admin == true;
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.admin == true;
     }
   }
 }

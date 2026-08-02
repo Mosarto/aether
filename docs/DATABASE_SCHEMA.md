@@ -8,6 +8,14 @@ The required [Aether API](https://github.com/Mosarto/aether_api) also stores sem
 
 All private Firestore data is nested below `users/{uid}`. The authenticated Firebase user may read and write only the tree whose document ID matches `request.auth.uid`.
 
+Three exceptions are enforced by `firestore.rules` because the client must not be able to grant itself entitlements:
+
+- `users/{uid}/quota/**` — no client read or write. Quota is enforced by the API through Firebase Admin (which bypasses rules) and surfaced by `GET /user/quota`.
+- `subscriptionTier` — the client may only write `guest` or `free`. Paid tiers are assigned server-side.
+- `dailyVerse` and `dailyVerseDate` — backend-owned; readable by the client, not writable.
+
+Subcollections are allowlisted individually rather than through a recursive wildcard, so a collection added in the future denies access until its rule is written.
+
 ```text
 users/
 └── {uid}/
@@ -36,7 +44,7 @@ Base account and application metadata. Created by `AuthService`; selected fields
 | `email` | string or null | No | Client/Auth | Email for linked accounts |
 | `photoURL` | string or null | No | Client/Auth | Profile image URL |
 | `dailyVerse` | string or null | No | Backend | Personalized daily insight shown on the dashboard |
-| `subscriptionTier` | string | Yes | Client/Backend | `guest`, `free`, or a paid tier |
+| `subscriptionTier` | string | Yes | Client (`guest`/`free` only) / Backend | `guest`, `free`, or a paid tier |
 | `isAnonymous` | boolean | Yes | Client | Whether the Firebase account is anonymous |
 | `hasAcceptedTerms` | boolean | Yes | Client | Terms acceptance state |
 | `fcmToken` | string or null | No | Client | Current Firebase Cloud Messaging token |
@@ -120,6 +128,12 @@ Optional shared reflection content.
 - Public reads are allowed by the current Firestore rules.
 - Client writes require an authenticated token with `admin == true`.
 - Ordinary and anonymous users cannot modify this collection.
+
+## Account deletion
+
+`DELETE /user/account` on the API is the only complete deletion path. It erases the Qdrant collections keyed by uid (`conversations`, `user_memories`, `user_profiles`), the whole `users/{uid}` tree including `quota`, and the Firebase Auth account.
+
+Deleting the Firebase Auth user directly — from the console or any other path — leaves the Qdrant vectors orphaned, because nothing else scans for users that no longer exist. Always delete through the API.
 
 ## API and Firestore responsibilities
 
